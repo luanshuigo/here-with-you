@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>此刻 与你 · Here With You</title>
+<link rel="icon" href="/assets/ui/favicon.png">
+</head><body>
+<main>
+<header>
+<button class="brand" data-page="desk"><canvas width="20" height="20" id="logo"></canvas>此刻 与你</button>
+<nav aria-label="主导航">
+<button data-page="desk"><i data-art="desk"></i>书桌</button>
+<button data-page="calendar"><i data-art="calendar"></i>日历</button>
+<button data-page="plans"><i data-art="list"></i>计划</button>
+<button data-page="notes"><i data-art="book"></i>笔记</button>
+<button data-page="history" id="history"><i data-art="graph"></i>记录</button></nav>
+<div class="actions"><button id="sync" aria-label="数据导入与导出" title="数据导入与导出"><i data-art="sync"></i></button>
+<button id="settings" aria-label="偏好设置" title="偏好设置"><i data-art="tune"></i></button>
+<button id="mini" aria-label="切换小窗" title="切换小窗"><i data-art="mini"></i></button></div></header>
+<div id="sheet">
+<figure>
+<button id="picture" aria-label="和雨晴打招呼"><canvas id="scene" width="504" height="336"></canvas><span id="speech" role="status" hidden></span></button>
+<figcaption><button id="sky"><i data-art="clear"></i><span id="skytext">晴</span></button><button id="audio"><i data-art="mute"></i><span id="audiotext">白噪音 · 关</span></button></figcaption>
+</figure>
+<section class="clock">
+<div class="switch"><button data-clock="timer" aria-pressed="true">番茄钟</button><button data-clock="wall">时钟</button></div><div class="tabs" aria-label="计时模式"><button data-phase="focus">专注</button><button data-phase="short">短休息</button><button data-phase="long">长休息</button></div>
+<div class="read"><canvas id="count" width="36" height="11" role="timer" aria-label="25:00"></canvas></div>
+<div class="wallpanel"><div id="wallDate"></div><div id="ongoing"></div><button id="wallPlan"></button></div><label class="task"><i data-art="pen"></i><input id="task" maxlength="56" aria-label="本轮任务" placeholder="写下这一轮的小目标" autocomplete="off"><button id="pick" aria-label="从计划选择" title="从计划选择"><i data-art="list"></i></button></label>
+<div id="acts"><button class="solid" id="start"><i data-art="play"></i><span>开始专注</span></button><button id="reset" title="重新计时" aria-label="重新计时"><i data-art="reset"></i></button><button id="pin" aria-label="小窗置顶" title="小窗置顶" aria-pressed="false"><i data-art="pin"></i></button></div>
+<div class="marks"><div id="seeds"></div><span id="round"></span></div>
+</section>
+</div>
+<section id="pages" hidden></section>
+<footer><div><b id="date"></b><span id="summary"></span></div><div class="folio">HERE WITH YOU &nbsp; / &nbsp; N° 02</div></footer>
+<div id="notice" role="status"></div>
+</main>
+<dialog id="modal"><div class="heading"><h2 id="title"></h2><button id="close" aria-label="关闭"><i data-art="close"></i></button></div>
+<div id="prefs" hidden>
+<h3>计时长度 · 分钟</h3>
+<div class="minutes"><label>专注<input id="focus" type="number" min="1" max="99"></label><label>短休息<input id="short" type="number" min="1" max="99"></label><label>长休息<input id="long" type="number" min="1" max="99"></label></div>
+<div class="line"><label for="goal">每天的专注目标 · 分钟</label><input id="goal" type="number" min="1" max="1440"></div><h3>窗外</h3>
+<div class="line"><label for="time">场景时间</label><select id="time"><option value="real">跟随现实</option><option value="manual">手动固定</option></select><input id="manual" type="time" required aria-label="手动时间"></div>
+<div class="line"><label for="weather">天气</label><select id="weather"><option value="clear">晴</option><option value="cloud">多云</option><option value="rain">雨</option><option value="snow">雪</option><option value="fog">雾</option><option value="storm">雷雨</option><option value="auto">联网获取</option></select></div>
+<div id="net"><div class="line"><label for="city">城市</label><select id="city"></select><button id="refresh">更新</button></div>
+<p>保存后向 Open-Meteo 发送所选城市的中心坐标。无需设备定位。</p><p id="network"></p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo</a></div>
+<h3>声音和动态</h3><div class="line"><label for="volume">白噪音强度</label><input id="volume" type="range" min="1" max="100"></div>
+<div class="line"><label for="motion">画面动态</label><select id="motion"><option value="normal">标准 8 fps</option><option value="low">省电 4 fps</option><option value="off">静帧</option></select></div>
+<div class="line"><label for="notify">到点系统通知 · 仅本机</label><input id="notify" type="checkbox"></div>
+<p>计时中修改时长，下一段生效。声音需在书桌主动开启。</p>
+<button class="solid" id="save">保存偏好</button>
+</div>
+<div id="transfer" hidden>
+<p>将一台设备导出的 TXT 传到另一台，在这里合并。已结束的计时、计划和笔记会按 ID 去重。当前倒计时留在原设备。</p>
+<button id="export" class="solid"><i data-art="save"></i>导出全部数据 · TXT</button>
+<p>文件包含任务、笔记正文、删除标记和设置，请妥善保管。</p>
+<button id="load" class="bordered">选择 TXT 增量导入</button><input type="file" accept=".txt,text/plain" id="file" hidden>
+<div id="preview" hidden><h3>合并预览</h3><div id="diff"></div>
+<label class="check"><input id="appendOnly" type="checkbox">仅新增，保留本机已有版本</label><label class="check"><input id="overwrite" type="checkbox">采用文件中的偏好与时钟模式（含天气联网选项）</label>
+<p>同一条内容以较新的修改为准，包含删除。本机内容有变更时，可先导出备份。</p><button id="accept" class="solid">确认合并</button></div>
+<p id="mergeMsg" role="status"></p></div>
+<form id="editor" hidden>
+<label>日期<input id="entryDay" required type="date" min="1900-01-01" max="2099-12-31"></label>
+<label><span id="entryLabel">标题</span><input id="entryTitle" required maxlength="100" autocomplete="off"></label>
+<label id="goalField">预计番茄数<input type="number" min="1" max="99" required id="target" value="1"></label>
+<label id="bodyField">正文<textarea id="body" maxlength="12000" rows="7" placeholder="记下今天弄懂的事，或者留一个明天要解的问题。"></textarea></label>
+<button class="solid">保存</button><button type="button" id="remove">删除</button></form>
+<div id="pickPlan" hidden></div>
+<div id="confirm" hidden><p>当前用时会保留为中止记录，本轮不计入完成次数。</p><button class="solid" id="stop">结束本轮</button></div>
+</dialog>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

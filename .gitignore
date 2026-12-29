@@ -1,0 +1,22 @@
+# dependencies & build output
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# android build artifacts
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/local.properties
+src-tauri/gen/android/keystore.properties
+src-tauri/gen/android/key.properties
+src-tauri/gen/android/app/release/
+src-tauri/gen/android/app/tauri.properties
+src-tauri/gen/android/.tauri/
+
+# os / editor
+.DS_Store
+*.log
+.idea/
+.vscode/

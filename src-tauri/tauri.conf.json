@@ -1,0 +1,52 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Here With You",
+  "version": "2.0.0",
+  "identifier": "com.luanshuigo.herewithyou",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "此刻 与你",
+        "width": 1180,
+        "height": 840,
+        "minWidth": 360,
+        "minHeight": 480,
+        "center": true,
+        "resizable": true,
+        "focus": true,
+        "backgroundColor": "#faf8f1"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "category": "Productivity",
+    "shortDescription": "海边自习室的像素学习伴侣",
+    "longDescription": "此刻 与你（Here With You）是一间海边自习室：戴耳机写作业的雨晴、番茄钟与本地时钟、日历计划、笔记和学习记录。安静、离线优先、无账号、无广告。",
+    "copyright": "© 2026 luanshuigo · 代码 MIT，字体与素材许可见仓库 LICENSES.md",
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "signingIdentity": "-",
+      "dmg": {
+        "windowSize": { "width": 660, "height": 400 },
+        "appPosition": { "x": 180, "y": 190 },
+        "applicationFolderPosition": { "x": 480, "y": 190 }
+      }
+    },
+    "android": {
+      "minSdkVersion": 24
+    }
+  }
+}

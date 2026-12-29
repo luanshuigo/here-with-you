@@ -1,0 +1,79 @@
+﻿此刻 与你 / Here With You   v2
+2026-12-29T19:02:02.404Z
+完成专注 0 次
+历史记录（含暂停、中止与休息）
+2026/12/30 03:02:01    专注    中止    1秒    写三页 · 明日的海
+
+计划
+2026-12-30  [待办] 下周的读书报告 · 1轮
+
+笔记
+2026-12-30  潮汐
+海浪受风影响，潮汐则与月球和太阳的引力有关。
+
+--- QUIET-DESK/2 ---
+{
+  "version": 2,
+  "plans": [
+    {
+      "title": "下周的读书报告",
+      "day": "2026-12-30",
+      "done": false,
+      "target": 1,
+      "id": "f8290ae6-d874-4f4c-b75c-425ee0a973c8",
+      "updatedAt": 1798570921954,
+      "deleted": false
+    }
+  ],
+  "notes": [
+    {
+      "title": "潮汐",
+      "day": "2026-12-30",
+      "body": "海浪受风影响，潮汐则与月球和太阳的引力有关。",
+      "pin": true,
+      "id": "01cc2f62-a096-4357-b238-3737bcbd4caa",
+      "updatedAt": 1798570922271,
+      "deleted": false
+    }
+  ],
+  "clock": "timer",
+  "planId": "f8290ae6-d874-4f4c-b75c-425ee0a973c8",
+  "settings": {
+    "focus": 25,
+    "short": 5,
+    "long": 15,
+    "time": "manual",
+    "manual": "21:10",
+    "weather": "snow",
+    "city": "上海",
+    "motion": "normal",
+    "volume": 20,
+    "goal": 100
+  },
+  "phase": "focus",
+  "task": "下周的读书报告",
+  "active": null,
+  "records": [
+    {
+      "planId": null,
+      "id": "1798570920320-4amwjhyj272",
+      "task": "写三页 · 明日的海",
+      "phase": "focus",
+      "startedAt": 1798570920320,
+      "endedAt": 1798570921604,
+      "plannedMs": 1500000,
+      "actualMs": 1185,
+      "localDate": "2026-12-30",
+      "pauses": 1,
+      "status": "cancelled"
+    }
+  ],
+  "cache": null,
+  "exportedAt": 1798570922404,
+  "remainingMs": 1500000,
+  "view": {
+    "soundEnabled": false,
+    "compact": false,
+    "sceneKey": "nightsnow"
+  }
+}

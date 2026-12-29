@@ -1,0 +1,4 @@
+﻿此刻 与你 / Here With You   v1
+
+--- QUIET-DESK/1 ---
+{"version":1,"exportedAt":1767000000000,"settings":{"focus":25,"short":5,"long":15,"time":"real","manual":"16:00","weather":"clear","city":"上海","motion":"normal","volume":20,"goal":100},"records":[{"id":"legacy-1","phase":"focus","task":"旧版记录","startedAt":1766998500000,"endedAt":1767000000000,"plannedMs":1500000,"actualMs":1500000,"localDate":"2025-12-29","pauses":0,"status":"completed"}]}

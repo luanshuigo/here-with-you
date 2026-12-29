@@ -1,0 +1,6 @@
+checks/*.txt -text
+*.woff2 binary
+*.png binary
+*.icns binary
+*.ico binary
+*.jar binary
