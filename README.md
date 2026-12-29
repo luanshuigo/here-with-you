@@ -12,7 +12,7 @@ macOS 与 Android 原生版：**Tauri 2 + Vite + TypeScript**，像素画面为�
 
 |平台|文件|说明|
 |---|---|---|
-|macOS（Apple Silicon）|`Here With You_2.0.0_aarch64.dmg`|ad-hoc 签名、未公证。首次打开请右键 → 打开，或 `xattr -dr com.apple.quarantine "/Applications/Here With You.app"`|
+|macOS（Apple Silicon）|`HereWithYou_2.0.0_aarch64.dmg`|ad-hoc 签名、未公证。首次打开请右键 → 打开，或 `xattr -dr com.apple.quarantine "/Applications/Here With You.app"`|
 |Android（arm64-v8a）|`HereWithYou_2.0.0_aarch64.apk`|系统 WebView，Android 7.0+。允许「安装未知来源应用」后侧载|
 
 ## 是什么
@@ -24,9 +24,9 @@ macOS 与 Android 原生版：**Tauri 2 + Vite + TypeScript**，像素画面为�
 - **TXT 导入导出**：UTF-8 BOM + CRLF，上半可读、下半 JSON（`--- QUIET-DESK/2 ---`），兼容 v1。两台设备各自导出、互相增量合并，按 ID 去重；已结束记录只追加，计划与笔记按 `updatedAt` 取新，删除带标记。运行中的倒计时不跨设备迁移。
 - **白噪音**：用户点开才播放，音量可调；切后台、锁屏即淡出。默认静音、不请求麦克风。
 
-|手机 · 夜雪|横屏|日历|学习记录|
-|---|---|---|---|
-|![手机](checks/mobile.png)|![横屏](checks/landscape.png)|![日历](checks/calendar.png)|![记录](checks/report-example.png)|
+|手机 · 夜雪（浏览器版截图）|Android 原生版|小窗 · 置顶|日历|学习记录|
+|---|---|---|---|---|
+|![手机](checks/mobile.png)|![Android](docs/native-android.png)|![macOS 小窗](docs/native-macos-mini.png)|![日历](checks/calendar.png)|![记录](checks/report-example.png)|
 
 ## 平台特性
 
@@ -64,7 +64,7 @@ npm run tauri build    # macOS .app + .dmg
 npx tauri android build --apk --target aarch64 --target armv7   # Android APK
 ```
 
-Android 构建前设置 `ANDROID_HOME`、`NDK_HOME`、`JAVA_HOME`；`src-tauri/gen/android` 已随仓库提交（含 `MainActivity.kt` 的 insets 处理与 `SharePlugin.kt` 的分享 Intent）。发布 APK 使用调试密钥以外的 keystore 时，在 `gen/android` 放入 `keystore.properties` 并配置 `signingConfigs`。
+Android 构建前设置 `ANDROID_HOME`、`NDK_HOME`、`JAVA_HOME`；`src-tauri/gen/android` 已随仓库提交（含 `MainActivity.kt` 的 insets 处理与 `SharePlugin.kt` 的分享 Intent）。仓库不含任何签名密钥：自行发布时在 `src-tauri/gen/android/keystore.properties` 写入 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`（该文件已 gitignore），`app/build.gradle.kts` 会自动启用 release 签名；没有该文件时产出未签名 APK。
 
 ## 文档
 

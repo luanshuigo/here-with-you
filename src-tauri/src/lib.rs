@@ -13,8 +13,6 @@ use tauri::{
 };
 use tauri::Emitter;
 
-const DEFAULT_W: f64 = 1180.0;
-const DEFAULT_H: f64 = 840.0;
 /// Logical size of the compact companion window (scene 3:2 + one control row).
 const MINI_W: f64 = 420.0;
 const MINI_H: f64 = 338.0;
@@ -227,6 +225,8 @@ fn share_text(app: tauri::AppHandle, filename: String, content: String) -> Resul
 
 /* ───────────────────────────── mini window ───────────────────────────── */
 
+/// `Some(bounds)` means the window is currently in mini mode and `bounds` are the normal-window bounds to return to.
+/// Normal bounds are also mirrored to `window.json` so the next launch (even after quitting in mini) opens at full size.
 #[cfg(desktop)]
 #[derive(Default)]
 struct WindowMemory(Mutex<Option<SavedBounds>>);
@@ -241,34 +241,54 @@ struct SavedBounds {
 }
 
 #[cfg(desktop)]
+fn bounds_file<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Option<std::path::PathBuf> {
+    app.path().app_data_dir().ok().map(|d| d.join("window.json"))
+}
+
+#[cfg(desktop)]
+fn capture_bounds<R: tauri::Runtime>(window: &WebviewWindow<R>) -> Option<SavedBounds> {
+    let scale = window.scale_factor().ok()?;
+    let inner = window.inner_size().ok()?.to_logical::<f64>(scale);
+    let pos = window.outer_position().ok()?;
+    Some(SavedBounds { width: inner.width, height: inner.height, x: pos.x, y: pos.y })
+}
+
+#[cfg(desktop)]
+fn save_normal_bounds<R: tauri::Runtime>(window: &WebviewWindow<R>, bounds: SavedBounds) {
+    if let Some(path) = bounds_file(window.app_handle()) {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(json) = serde_json::to_string(&bounds) {
+            let _ = std::fs::write(path, json);
+        }
+    }
+}
+
+#[cfg(desktop)]
 fn apply_mini<R: tauri::Runtime>(window: &WebviewWindow<R>, mem: &WindowMemory, mini: bool) -> Result<(), String> {
     if mini {
-        let already = mem.0.lock().map(|g| g.is_some()).unwrap_or(false);
-        if already {
+        // Already compact: the Rust restore path (tray "显示书桌") may race with the web view's own call.
+        if mem.0.lock().map(|g| g.is_some()).unwrap_or(false) {
             return Ok(());
         }
         if window.is_fullscreen().unwrap_or(false) {
             let _ = window.set_fullscreen(false);
         }
-        let scale = window.scale_factor().map_err(|e| e.to_string())?;
-        let inner = window.inner_size().map_err(|e| e.to_string())?.to_logical::<f64>(scale);
-        let pos = window.outer_position().map_err(|e| e.to_string())?;
+        let Some(bounds) = capture_bounds(window) else { return Err("cannot read window bounds".into()) };
         if let Ok(mut guard) = mem.0.lock() {
-            *guard = Some(SavedBounds { width: inner.width, height: inner.height, x: pos.x, y: pos.y });
+            *guard = Some(bounds);
         }
+        save_normal_bounds(window, bounds);
         window.set_resizable(false).map_err(|e| e.to_string())?;
         window.set_size(tauri::LogicalSize::new(MINI_W, MINI_H)).map_err(|e| e.to_string())?;
     } else {
-        let saved = mem.0.lock().ok().and_then(|mut g| g.take());
+        // Not compact (for example after the tray already restored the window): nothing to undo.
+        let Some(b) = mem.0.lock().ok().and_then(|mut g| g.take()) else { return Ok(()) };
         window.set_resizable(true).map_err(|e| e.to_string())?;
         let _ = window.set_always_on_top(false);
-        if let Some(b) = saved {
-            window.set_size(tauri::LogicalSize::new(b.width, b.height)).map_err(|e| e.to_string())?;
-            let _ = window.set_position(tauri::PhysicalPosition::new(b.x, b.y));
-        } else {
-            let _ = window.set_size(tauri::LogicalSize::new(DEFAULT_W, DEFAULT_H));
-            let _ = window.center();
-        }
+        window.set_size(tauri::LogicalSize::new(b.width, b.height)).map_err(|e| e.to_string())?;
+        let _ = window.set_position(tauri::PhysicalPosition::new(b.x, b.y));
     }
     Ok(())
 }
@@ -296,6 +316,24 @@ fn set_mini(_mini: bool) -> Result<(), String> {
 #[tauri::command]
 fn set_pinned(_pinned: bool) -> Result<(), String> {
     Ok(())
+}
+
+/// Persist the current bounds unless the window is in mini mode (mini bounds must never overwrite the normal ones).
+#[cfg(desktop)]
+fn remember_window<R: tauri::Runtime>(window: &WebviewWindow<R>) {
+    let compact = window
+        .app_handle()
+        .try_state::<WindowMemory>()
+        .and_then(|mem| mem.0.lock().ok().map(|g| g.is_some()))
+        .unwrap_or(false);
+    if compact {
+        return;
+    }
+    if let Some(b) = capture_bounds(window) {
+        if b.width >= 360.0 && b.height >= 480.0 {
+            save_normal_bounds(window, b);
+        }
+    }
 }
 
 /* ───────────────────────────── macOS tray ───────────────────────────── */
@@ -381,18 +419,34 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(share_plugin());
 
-    // Window-state persistence is desktop-only; the phone decides its own layout.
-    #[cfg(desktop)]
-    let builder = builder.plugin(
-        tauri_plugin_window_state::Builder::default()
-            .with_state_flags(tauri_plugin_window_state::StateFlags::SIZE | tauri_plugin_window_state::StateFlags::POSITION)
-            .build(),
-    );
-
     let app = builder
         .setup(|app| {
             #[cfg(desktop)]
-            app.manage(WindowMemory::default());
+            {
+                app.manage(WindowMemory::default());
+                if let Some(window) = app.get_webview_window("main") {
+                    let saved = bounds_file(app.handle())
+                        .and_then(|path| std::fs::read_to_string(path).ok())
+                        .and_then(|raw| serde_json::from_str::<SavedBounds>(&raw).ok());
+                    if let Some(b) = saved {
+                        if b.width >= 360.0 && b.height >= 480.0 {
+                            let _ = window.set_size(tauri::LogicalSize::new(b.width, b.height));
+                            let on_screen = window
+                                .available_monitors()
+                                .map(|ms| {
+                                    ms.iter().any(|m| {
+                                        let (p, s) = (m.position(), m.size());
+                                        b.x + 80 > p.x && b.x < p.x + s.width as i32 - 80 && b.y >= p.y - 40 && b.y < p.y + s.height as i32 - 40
+                                    })
+                                })
+                                .unwrap_or(false);
+                            if on_screen {
+                                let _ = window.set_position(tauri::PhysicalPosition::new(b.x, b.y));
+                            }
+                        }
+                    }
+                }
+            }
             let conn = open_store(app.handle())?;
             app.manage(Store { conn: Mutex::new(conn) });
             #[cfg(target_os = "macos")]
@@ -404,6 +458,10 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
+                #[cfg(desktop)]
+                if let Some(win) = window.app_handle().get_webview_window("main") {
+                    remember_window(&win);
+                }
                 let _ = window.hide();
             }
             #[cfg(not(target_os = "macos"))]
@@ -422,6 +480,13 @@ pub fn run() {
         .expect("error while building 此刻 与你");
 
     app.run(|_app_handle, _event| {
+        // Remember the normal window bounds on quit (unless the window is compact: then window.json already holds them).
+        #[cfg(desktop)]
+        if let tauri::RunEvent::ExitRequested { .. } = _event {
+            if let Some(win) = _app_handle.get_webview_window("main") {
+                remember_window(&win);
+            }
+        }
         // Clicking the Dock icon after the window was hidden brings the desk back.
         #[cfg(target_os = "macos")]
         if let tauri::RunEvent::Reopen { has_visible_windows, .. } = _event {
