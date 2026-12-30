@@ -2,7 +2,7 @@
 
 一间海边自习室。雨晴戴上耳机做作业，你在旁边用番茄钟陪她。默认安静，点人物才会说一句话。
 
-macOS 与 Android 原生版：**Tauri 2 + Vite + TypeScript**，像素画面为整数索引色合成，离线可用、无账号、无广告、无遥测。
+macOS、Android、Windows 原生版：**Tauri 2 + Vite + TypeScript**，像素画面为整数索引色合成，离线可用、无账号、无广告、无遥测。
 
 ![书桌 · macOS 原生版](docs/native-macos.png)
 
@@ -13,7 +13,8 @@ macOS 与 Android 原生版：**Tauri 2 + Vite + TypeScript**，像素画面为�
 |平台|文件|说明|
 |---|---|---|
 |macOS（Apple Silicon）|`HereWithYou_2.0.0_aarch64.dmg`|ad-hoc 签名、未公证。首次打开请右键 → 打开，或 `xattr -dr com.apple.quarantine "/Applications/Here With You.app"`|
-|Android（arm64-v8a）|`HereWithYou_2.0.0_aarch64.apk`|系统 WebView，Android 7.0+。允许「安装未知来源应用」后侧载|
+|Android（arm64-v8a）|`HereWithYou_2.0.0_aarch64.apk`|系统 WebView，Android 7.0+。允许「安装未知来源应用」后侧载；启动图标为雨晴头像（自适应 / 圆形）|
+|Windows 10/11（x64）|`HereWithYou_2.0.0_x64-setup.exe`|NSIS 安装包（也可用 `HereWithYou_2.0.0_x64_en-US.msi`）。需要系统 WebView2 运行时，Windows 11 自带，Windows 10 由安装包引导安装|
 
 ## 是什么
 
@@ -44,6 +45,12 @@ macOS 与 Android 原生版：**Tauri 2 + Vite + TypeScript**，像素画面为�
 - 到点通知同样默认关闭；开启时使用静默通知渠道 `timer`。提醒只是提示，结算始终按 `deadlineMs` 进行。
 - 状态栏、刘海与输入法 insets 由 `MainActivity` 处理，Android 15+ 边到边也不会被遮挡。
 
+**Windows**
+
+- 由 GitHub Actions `windows-build` 工作流在 Windows 运行器上编译打包（NSIS + MSI）；安装包与程序图标取自 `src-tauri/icons/icon.ico`（雨晴头像）。
+- 与 macOS 相同的系统能力：系统「另存为」导出、小窗陪伴（420×338，默认不置顶、可图钉置顶）、记住窗口尺寸与位置、静默到点通知（默认关闭）。
+- 与 macOS 的差异：没有托盘入口，关闭窗口即退出应用。
+
 **共同**
 
 - 正式版用 SQLite（WAL）事务持久化：`live`（revision + 当前文档）、`settings`、`sessions` 三表，revision 比对失败或写盘失败会回滚并保留旧状态。浏览器预览退回 localStorage。
@@ -63,6 +70,8 @@ npm run tauri dev      # 原生调试
 npm run tauri build    # macOS .app + .dmg
 npx tauri android build --apk --target aarch64 --target armv7   # Android APK
 ```
+
+Windows 安装包在 Windows 上执行 `npm run tauri build` 产出（NSIS `.exe` 与 MSI），仓库自带 `.github/workflows/windows.yml` 可在 GitHub Actions 的 Windows 运行器一键构建（Actions → windows-build → Run workflow）。
 
 Android 构建前设置 `ANDROID_HOME`、`NDK_HOME`、`JAVA_HOME`；`src-tauri/gen/android` 已随仓库提交（含 `MainActivity.kt` 的 insets 处理与 `SharePlugin.kt` 的分享 Intent）。仓库不含任何签名密钥：自行发布时在 `src-tauri/gen/android/keystore.properties` 写入 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`（该文件已 gitignore），`app/build.gradle.kts` 会自动启用 release 签名；没有该文件时产出未签名 APK。
 

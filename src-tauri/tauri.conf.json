@@ -47,6 +47,11 @@
     },
     "android": {
       "minSdkVersion": 24
+    },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico"
+      }
     }
   }
 }
